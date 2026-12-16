@@ -6,31 +6,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      DEVKITPRO: /opt/devkitpro
-      DEVKITARM: /opt/devkitpro/devkitARM
-      LIBNDS: /opt/devkitpro/libnds
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install devkitARM
-        run: |
-          HOST="apt.devkitpro.org"
-          FILE="install-devkitpro-pacman"
-          wget -U "dkp-apt" "https://${HOST}/${FILE}"
-          chmod +x ./install-devkitpro-pacman
-          sudo ./install-devkitpro-pacman
-          sudo dkp-pacman -Syu --noconfirm
-          sudo dkp-pacman -S --noconfirm nds-dev
+      - name: Setup BlocksDS
+        uses: blocksds/setup-blocksds@v1
 
       - name: Compile NDS
         run: |
-          export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
-          arm-none-eabi-gcc -march=armv5te -mtune=arm946e-s -O2 -DARM9 -I$LIBNDS/include -L$LIBNDS/lib -specs=ds_arm9.specs source/main.c -lnds9 -lfat -o TouchWizDS.elf
-          ndstool -c TouchWizDS.nds -9 TouchWizDS.elf
+          source /opt/wonderful/bin/wf-env
+          arm-none-eabi-gcc -mthumb -mthumb-interwork -march=armv5te -mtune=arm946e-s -O2 -DARM9 -I$BLOCKSDS/libs/libnds/include -L$BLOCKSDS/libs/libnds/lib -specs=$BLOCKSDS/sys/crts/ds_arm9.specs source/main.c -lnds9 -o TouchWizDS.elf
+          $BLOCKSDS/tools/ndstool/ndstool -c TouchWizDS.nds -9 TouchWizDS.elf
 
       - name: Upload NDS
         uses: actions/upload-artifact@v4
         with:
           name: TouchWizDS-ROM
           path: "TouchWizDS.nds"
+
