@@ -1,0 +1,21 @@
+.github/workflows/build.ymlname: Build NDS
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    env:
+      DEVKITPRO: /opt/devkitpro
+      DEVKITARM: /opt/devkitpro/devkitARM
+      LIBNDS: /opt/devkitpro/libnds
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila NDS
+        run: make
+      - name: Carica file NDS
+        uses: actions/upload-artifact@v4
+        with:
+          name: TouchWizDS-ROM
+          path: "*.nds"
