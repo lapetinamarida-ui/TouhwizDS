@@ -15,7 +15,7 @@ jobs:
 
       - name: Install devkitARM
         run: |
-          wget -U "dkp-apt" https://devkitpro.org
+          wget -U "dkp-apt" https://devkitpro.org/install-devkitpro-pacman
           chmod +x ./install-devkitpro-pacman
           sudo ./install-devkitpro-pacman
           sudo dkp-pacman -Syu --noconfirm
