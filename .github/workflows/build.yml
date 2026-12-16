@@ -15,9 +15,9 @@ jobs:
 
       - name: Install devkitARM
         run: |
-          wget https://apt.devkitpro.org/devkitpro-pacman.amd64.deb
-          sudo apt-get update
-          sudo apt-get install -y ./devkitpro-pacman.amd64.deb
+          wget -U "dkp-apt" https://apt.devkitpro.org/install-devkitpro-pacman
+          chmod +x ./install-devkitpro-pacman
+          sudo ./install-devkitpro-pacman
           sudo dkp-pacman -Syu --noconfirm
           sudo dkp-pacman -S --noconfirm nds-dev
 
