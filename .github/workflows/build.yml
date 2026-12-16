@@ -15,19 +15,20 @@ jobs:
 
       - name: Install devkitARM
         run: |
-          wget -U "dkp-apt" https://apt.devkitpro.org/install-devkitpro-pacman
+          wget -U "dkp-apt" https://devkitpro.org
           chmod +x ./install-devkitpro-pacman
           sudo ./install-devkitpro-pacman
           sudo dkp-pacman -Syu --noconfirm
           sudo dkp-pacman -S --noconfirm nds-dev
 
       - name: Compile NDS
-        run: make
+        run: |
+          export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
+          arm-none-eabi-gcc -march=armv5te -mtune=arm946e-s -O2 -DARM9 -I$LIBNDS/include -L$LIBNDS/lib -specs=ds_arm9.specs source/main.c -lnds9 -lfat -o TouchWizDS.elf
+          ndstool -c TouchWizDS.nds -9 TouchWizDS.elf
 
       - name: Upload NDS
         uses: actions/upload-artifact@v4
         with:
           name: TouchWizDS-ROM
-          path: "*.nds"
-
-
+          path: "TouchWizDS.nds"
