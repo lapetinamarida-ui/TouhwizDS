@@ -6,16 +6,26 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DEVKITPRO: /opt/devkitpro
+      DEVKITARM: /opt/devkitpro/devkitARM
+      LIBNDS: /opt/devkitpro/libnds
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup devkitARM
-        uses: devkitpro/setup-devkitarm@v1
-        with:
-          packages: nds-dev
+      - name: Install devkitARM
+        run: |
+          HOST="apt.devkitpro.org"
+          FILE="install-devkitpro-pacman"
+          wget -U "dkp-apt" "https://${HOST}/${FILE}"
+          chmod +x ./install-devkitpro-pacman
+          sudo ./install-devkitpro-pacman
+          sudo dkp-pacman -Syu --noconfirm
+          sudo dkp-pacman -S --noconfirm nds-dev
 
       - name: Compile NDS
         run: |
+          export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
           arm-none-eabi-gcc -march=armv5te -mtune=arm946e-s -O2 -DARM9 -I$LIBNDS/include -L$LIBNDS/lib -specs=ds_arm9.specs source/main.c -lnds9 -lfat -o TouchWizDS.elf
           ndstool -c TouchWizDS.nds -9 TouchWizDS.elf
 
@@ -24,4 +34,3 @@ jobs:
         with:
           name: TouchWizDS-ROM
           path: "TouchWizDS.nds"
-
