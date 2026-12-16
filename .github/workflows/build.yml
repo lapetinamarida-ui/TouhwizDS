@@ -15,7 +15,7 @@ jobs:
 
       - name: Install devkitARM
         run: |
-          wget https://devkitpro.org
+          wget https://apt.devkitpro.org/devkitpro-pacman.amd64.deb
           sudo apt-get update
           sudo apt-get install -y ./devkitpro-pacman.amd64.deb
           sudo dkp-pacman -Syu --noconfirm
@@ -29,3 +29,5 @@ jobs:
         with:
           name: TouchWizDS-ROM
           path: "*.nds"
+
+
